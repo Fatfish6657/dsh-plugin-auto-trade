@@ -1,0 +1,13 @@
+{
+  "account": "sim-main",
+  "enabled": true,
+  "allow_write": false,
+  "autonomous": false,
+  "max_orders_per_day": 10,
+  "strategy_profile": "aggressive_heavy_v2",
+  "strategy_doc": "strategies/aggressive-heavy-v2.md",
+  "target_equity_band": [0.80, 0.95],
+  "max_single_position": 0.30,
+  "max_sector_position": 0.45,
+  "note": "默认 allow_write=false（只允许 dry-run 演练）；确认模拟盘账号绑定无误后再手动改为 true。"
+}

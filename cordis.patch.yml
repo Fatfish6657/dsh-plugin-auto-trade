@@ -1,0 +1,6 @@
+# DeepSeek Harness (Cordis) bundle 补丁层
+# 注意：name 必须保持裸包名 dsh-plugin-auto-trade，DSH 客户端扫描器据此读取
+# package.json 中的 dsh.client 字段并把 lib/client.js（左侧栏「盯盘工作台」）加载到界面。
+- insert:
+    - id: auto-trade
+      name: dsh-plugin-auto-trade

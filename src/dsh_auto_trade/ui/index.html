@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSH 专业盯盘与技术分析终端</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="terminal-shell">
+    <!-- ==================== SHARP INSTITUTIONAL TOPBAR ==================== -->
+    <header class="topbar">
+      <div class="brand-area">
+        <div class="mascot-badge" id="mascotBadge" title="大肥鱼盯盘助手">
+          <img id="topMascotImg" src="./assets/mascot_idle.jpg" alt="大肥鱼" />
+          <span class="status-dot" id="topStatusDot"></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">DSH 盯盘终端 <span class="ver-pill">PRO</span> <span id="activeClassBadge" class="class-pill">圣骑士</span></div>
+          <div class="brand-sub" id="sessionText">连接实时行情通道…</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input id="globalSearchInput" type="text" autocomplete="off" placeholder="搜全 A 股（主板/科创/创业/北交所/ST 均可搜，如 688981 / 920 / ST）" />
+        <span class="search-ico">⌕</span>
+        <div id="searchDropdown" class="search-dropdown hidden"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="auto-refresh-ctrl" title="自动刷新实时行情与分时">
+          <span>刷新</span>
+          <select id="autoRefreshSelect">
+            <option value="0">手动</option>
+            <option value="5000">5秒</option>
+            <option value="15000" selected>15秒</option>
+            <option value="30000">30秒</option>
+          </select>
+        </label>
+        <button id="btnRefreshNow" class="tbtn">↻ 刷新</button>
+        <button id="btnGlossaryOpen" class="tbtn" title="大肥鱼零基础 A 股小词典">📖 词典</button>
+        <button id="btnTourOpen" class="tbtn" title="20秒交互式新手引导">🎓 引导</button>
+        <button id="btnDayNight" class="tbtn">☀️ 白天</button>
+        <button id="btnDoctorTop" class="tbtn">🩺 自检</button>
+        <button id="btnStopToggle" class="tbtn tbtn-ok">● 护栏就绪</button>
+        <button type="button" class="qmark" data-eli5="kill_switch">?</button>
+      </div>
+    </header>
+
+    <!-- ==================== PRIMARY NAVIGATION TABS ==================== -->
+    <nav class="main-nav" role="tablist">
+      <button class="nav-tab active" data-tab="monitor">行情盯盘</button>
+      <button class="nav-tab" data-tab="sentiment">🌊 资金与情绪</button>
+      <button class="nav-tab" data-tab="buzz">🔥 股吧热榜</button>
+      <button class="nav-tab" data-tab="classes">职业与风格</button>
+      <button class="nav-tab" data-tab="screener">板块与排名</button>
+      <button class="nav-tab" data-tab="replay">真实历史回放</button>
+      <button class="nav-tab" data-tab="account">模拟账户</button>
+      <button class="nav-tab" data-tab="dsh">
+        DSH 控台 <span id="navPendingBadge" class="nav-badge hidden">0</span>
+      </button>
+      <div class="nav-right">
+        <span class="muted small">悬停或点住任意 <span class="qmark-demo">?</span> 看大肥鱼双语白话（快捷键：<code>/</code>搜索 <code>1-4</code>切周期 <code>M</code>放大镜）</span>
+        <span id="asOfClock" class="mono muted">--:--:--</span>
+      </div>
+    </nav>
+    <div id="hotUpdateBanner" class="hot-update-banner hidden">
+      <span id="hotUpdateMsg">✨ 检测到后端已热更新到新版本</span>
+      <button id="btnReloadPageNow" class="btn btn-xs btn-primary">立即刷新界面</button>
+    </div>
+
+    <main class="content-wrap">
+      <!-- ==================== TAB 1: MARKET PANORAMA + LIVE TECHNICAL WORKSTATION ==================== -->
+      <section id="tab-monitor" class="pane active">
+        <!-- Sharp Tonghuashun Panorama Strip -->
+        <div class="panorama-grid">
+          <div id="indexCardsWrap" class="index-cards">
+            <div class="idx-card"><div class="idx-name">上证指数</div><div class="idx-price">--</div><div class="idx-chg">--</div></div>
+            <div class="idx-card"><div class="idx-name">深证成指</div><div class="idx-price">--</div><div class="idx-chg">--</div></div>
+            <div class="idx-card"><div class="idx-name">创业板指</div><div class="idx-price">--</div><div class="idx-chg">--</div></div>
+          </div>
+
+          <div class="breadth-card">
+            <div class="breadth-head">
+              <span id="breadthDownTxt" class="down">跌 -- 家</span>
+              <span class="inline-help">
+                <span id="breadthLimitBadge" class="chip-pill">涨停 -- : 跌停 --</span>
+                <button type="button" class="qmark" data-eli5="breadth">?</button>
+              </span>
+              <span id="breadthUpTxt" class="up">涨 -- 家</span>
+            </div>
+            <div class="breadth-bar">
+              <div id="breadthGreenBar" class="bar-down" style="width:50%"></div>
+              <div id="breadthRedBar" class="bar-up" style="width:50%"></div>
+            </div>
+            <div class="breadth-foot">
+              <span id="breadthSectorTxt">板块 -- · <b id="breadthModeBadge">G1</b><button type="button" class="qmark" data-eli5="g1">?</button></span>
+              <span id="turnoverText">成交额 --</span>
+              <span id="styleCompareText" class="muted">大小盘 --</span>
+            </div>
+          </div>
+
+          <div class="assistant-card">
+            <img id="assistantImg" src="./assets/mascot_idle.jpg" alt="大肥鱼" />
+            <div class="assistant-body">
+              <div class="assistant-head">
+                <span class="assistant-name">大肥鱼实时盯盘解读</span>
+                <span id="assistantMoodPill" class="chip-pill">STANDBY</span>
+              </div>
+              <div id="assistantSpeech" class="assistant-text">正在拉取全市场与自选行情…点左侧任意标的即可在右侧查看可视化技术指标与五档盘口。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core 2-Column Institutional Workstation -->
+        <div class="workstation-grid">
+          <!-- LEFT: 4-Board Quote List (全市场 / 自选股 / 持仓股 / 观察池) with Rank & Score -->
+          <aside class="panel quote-panel">
+            <div class="board-tabs" id="quoteBoardTabs">
+              <button class="btab active" data-qlist="full">全市场</button>
+              <button class="btab" data-qlist="watchlist">自选股</button>
+              <button class="btab" data-qlist="positions">持仓股</button>
+              <button class="btab" data-qlist="universe">观察池</button>
+            </div>
+
+            <div class="quote-subbar">
+              <div id="fullSortWrap" class="sort-pills">
+                <button class="sp active" data-msort="score">综合分</button>
+                <button class="sp" data-msort="pct">涨幅</button>
+                <button class="sp" data-msort="amount">成交额</button>
+                <button class="sp" data-msort="vr">量比</button>
+              </div>
+              <form id="quickAddWatchForm" class="quick-add-row hidden">
+                <input id="quickAddCode" type="text" maxlength="6" placeholder="输入6位代码加自选…" />
+                <button type="submit" class="btn btn-xs">+加</button>
+              </form>
+              <button id="btnFastScanInline" class="btn btn-xs btn-primary" title="2秒并发扫描观察池并计算完整技术分">⚡秒扫</button>
+            </div>
+
+            <div id="boardFilterWrap" class="board-filter-bar">
+              <button class="bf-pill active" data-bfilter="all">全部</button>
+              <button class="bf-pill" data-bfilter="main">主板</button>
+              <button class="bf-pill" data-bfilter="kc">科创</button>
+              <button class="bf-pill" data-bfilter="cyb">创</button>
+              <button class="bf-pill" data-bfilter="bj">北</button>
+              <button class="bf-pill" data-bfilter="st">ST</button>
+              <button class="bf-pill" data-bfilter="etf">ETF</button>
+              <button class="bf-pill" data-bfilter="hi">≥70分</button>
+            </div>
+
+            <div class="quote-list-head">
+              <span># / 名称代码</span>
+              <span class="r">最新</span>
+              <span class="r">涨幅</span>
+              <span class="r">评分<button type="button" class="qmark" data-eli5="rank">?</button></span>
+            </div>
+            <div id="quoteListBody" class="quote-list-body"></div>
+            <div id="quotePagerBar" class="quote-pager-bar">
+              <button id="btnPagePrev" class="btn btn-xs" disabled>◀ 上页</button>
+              <span id="quotePagerText" class="mono small muted">第 1 页</span>
+              <select id="pageSizeSelect" class="pager-size" title="每页显示条数">
+                <option value="50" selected>50/页</option>
+                <option value="100">100/页</option>
+              </select>
+              <button id="btnPageNext" class="btn btn-xs">下页 ▶</button>
+            </div>
+          </aside>
+
+          <!-- RIGHT: Sharp Technical Analysis Workspace + Beginner Visual Indicator Cards -->
+          <section class="panel tech-panel">
+            <!-- Stock Header Strip -->
+            <div class="tech-stock-bar">
+              <div class="tech-stock-id">
+                <div class="tech-title-row">
+                  <h2 id="techStockName">--</h2>
+                  <span id="techBoardTag" class="board-pill">--</span>
+                  <span id="techStTag" class="st-pill hidden">ST</span>
+                  <span id="techLimitTag" class="chip-pill muted hidden">±10%</span>
+                  <button type="button" class="qmark" data-eli5="board">?</button>
+                  <span id="techStockCode" class="mono muted">------</span>
+                  <span id="techRankBadge" class="rank-pill hidden">#--</span>
+                  <span id="techScoreBadge" class="score-pill hidden">--分</span>
+                </div>
+                <div class="tech-price-row">
+                  <span id="techPriceBig" class="big-price mono">--</span>
+                  <span id="techChgBig" class="big-chg mono">--</span>
+                </div>
+              </div>
+
+              <div class="tech-kv-grid">
+                <div class="kv"><span>今开</span><b id="kvOpen">--</b></div>
+                <div class="kv"><span>最高</span><b id="kvHigh">--</b></div>
+                <div class="kv"><span>最低</span><b id="kvLow">--</b></div>
+                <div class="kv"><span>换手<button type="button" class="qmark" data-eli5="turnover">?</button></span><b id="kvTurn">--</b></div>
+                <div class="kv"><span>量比<button type="button" class="qmark" data-eli5="vr">?</button></span><b id="kvVr">--</b></div>
+                <div class="kv"><span>成交额<button type="button" class="qmark" data-eli5="amount">?</button></span><b id="kvAmt">--</b></div>
+                <div class="kv"><span>市盈PE<button type="button" class="qmark" data-eli5="pe">?</button></span><b id="kvPe">--</b></div>
+                <div class="kv"><span>总市值<button type="button" class="qmark" data-eli5="mv">?</button></span><b id="kvMv">--</b></div>
+              </div>
+
+              <div class="tech-stock-actions">
+                <button id="btnTechToggleWatch" class="btn btn-xs">+ 自选</button>
+                <button id="btnStockNote" class="btn btn-xs" title="给这只票写一句个人备忘便签">📝 备忘</button>
+                <button id="btnCopyDshBrief" class="btn btn-xs" title="一键复制技术+基本面简报喂给 DSH 深聊">📋 喂DSH</button>
+                <button id="btnTechAddAlert" class="btn btn-xs btn-primary">设告警</button>
+              </div>
+            </div>
+
+            <div id="stockNoteStrip" class="stock-note-strip hidden">
+              <span>📝 <b>我的备忘</b>：<span id="stockNoteText"></span></span>
+              <button id="btnEditNoteInline" class="btn btn-xs">修改</button>
+            </div>
+
+            <!-- Automatic Risk Banners (ST / ±30% BSE / ±20% STAR / Overheat) & 3-Second ELI5 Summary -->
+            <div id="riskAlertsWrap" class="risk-alerts-wrap hidden"></div>
+            <div id="eli5SummaryBar" class="eli5-summary-bar hidden">
+              <span id="eli5SummaryTag" class="eli5-sum-tag">肥鱼结论</span>
+              <div class="eli5-sum-body">
+                <b id="eli5SummaryHead">--</b>
+                <span id="eli5SummaryAdvice" class="muted">--</span>
+              </div>
+            </div>
+
+            <!-- Period & Indicator Toolbar with ELI5 ? badges + Magnifier + Settings -->
+            <div class="chart-toolbar">
+              <div class="seg-tabs">
+                <button class="seg-btn" data-period="intraday">分时</button>
+                <button type="button" class="qmark" data-eli5="intraday">?</button>
+                <button class="seg-btn active" data-period="daily">日K</button>
+                <button class="seg-btn" data-period="weekly">周K</button>
+                <button class="seg-btn" data-period="monthly">月K</button>
+                <button type="button" class="qmark" data-eli5="kline">?</button>
+              </div>
+              <div class="seg-tabs" id="klineRangeTabs" title="K线显示根数（也可在图上滚轮缩放 / 按住拖拽）">
+                <button class="seg-btn" data-bars="30">30</button>
+                <button class="seg-btn active" data-bars="60">60</button>
+                <button class="seg-btn" data-bars="100">100</button>
+                <button class="seg-btn" data-bars="200">200</button>
+              </div>
+              <div class="seg-tabs" id="overlayToggles">
+                <button class="seg-btn" id="btnMagnifier" title="开启后悬停 K 线弹出 2.2x 局部高清放大镜（快捷键 M）">🔍放大镜</button>
+                <button class="seg-btn" id="btnChartSettings" title="自定义显示哪些均线(MA5/10/20/60)与辅助线">⚙️盘面设置</button>
+                <button class="seg-btn active" id="btnBeginnerLines" title="在图上标出近期天花板/地板与大白话注释">🐟新手标注</button>
+              </div>
+              <div class="seg-tabs" id="subChartTabs">
+                <button class="seg-btn active" data-sub="vol">VOL量</button>
+                <button type="button" class="qmark" data-eli5="vol">?</button>
+                <button class="seg-btn" data-sub="macd">MACD</button>
+                <button type="button" class="qmark" data-eli5="macd">?</button>
+                <button class="seg-btn" data-sub="rsi">RSI</button>
+                <button type="button" class="qmark" data-eli5="rsi">?</button>
+                <button class="seg-btn" data-sub="kdj">KDJ</button>
+                <button type="button" class="qmark" data-eli5="kdj">?</button>
+              </div>
+              <div id="hoverReadout" class="hover-readout mono">悬停看 X 轴日期与 OHLC · 滚轮缩放 · 拖拽平移</div>
+            </div>
+
+            <!-- Chart Display Settings Popover (persisted to localStorage) -->
+            <div id="chartSettingsPanel" class="chart-settings-bar hidden">
+              <label><input type="checkbox" id="chkShowMa" checked /> 显示均线(总开关)</label>
+              <label style="color:#f59e0b"><input type="checkbox" id="chkMa5" checked /> MA5</label>
+              <label style="color:#38bdf8"><input type="checkbox" id="chkMa10" checked /> MA10</label>
+              <label style="color:#c084fc"><input type="checkbox" id="chkMa20" checked /> MA20</label>
+              <label style="color:#10b981"><input type="checkbox" id="chkMa60" checked /> MA60(生命线)</label>
+              <label><input type="checkbox" id="chkBoll" /> BOLL布林带<button type="button" class="qmark" data-eli5="boll">?</button></label>
+              <label><input type="checkbox" id="chkPosLines" checked /> 持仓成本/止损线</label>
+              <button type="button" id="btnResetZoom" class="btn btn-xs" style="margin-left:auto">重置缩放视角</button>
+            </div>
+
+            <!-- Interactive Chart + 5-Level Order Book -->
+            <div class="chart-and-book">
+              <div id="mainChartWrap" class="main-chart-wrap"></div>
+
+              <div class="orderbook-box">
+                <div class="book-head">
+                  <span>五档盘口 <button type="button" class="qmark" data-eli5="orderbook">?</button></span>
+                  <span id="bookTime" class="mono muted">--:--</span>
+                </div>
+                <div id="bookAsks" class="book-side"></div>
+                <div class="book-mid" id="bookMidPrice">--</div>
+                <div id="bookBids" class="book-side"></div>
+              </div>
+            </div>
+
+            <!-- ZERO-BASIS VISUALIZED INDICATOR CARDS (Q-version DaFeiYu + Gauges + ELI5 ?) -->
+            <div class="visual-ind-head">
+              <span class="vi-title">大肥鱼图形化技术体检（零基础 3 秒看懂指标）</span>
+              <span id="techSourceBadge" class="mono muted small">--</span>
+            </div>
+            <div id="visualIndicatorsGrid" class="visual-ind-grid"></div>
+
+            <!-- STOCK FUNDAMENTALS CARD (Company Profile + 8 Ratios with ? ELI5) -->
+            <div class="visual-ind-head mt-10">
+              <span class="vi-title">📋 个股基本面全景（公司底细 &amp; 财报体检 · 专有名词均带 <span class="qmark-demo">?</span>）</span>
+              <span id="fundPeriodBadge" class="mono muted small">加载中…</span>
+            </div>
+            <div id="fundamentalsBox" class="fund-box">
+              <div class="muted small">切换标的自动加载公开公司概况与最新财报指标…</div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: A-SHARE SENTIMENT, CAPITAL ROTATION & LHB ==================== -->
+      <section id="tab-sentiment" class="pane">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="inline-help">
+              <h3>🌊 A 股情绪周期温度计 &amp; 连板天梯</h3>
+              <button type="button" class="qmark" data-eli5="emotion_cycle">?</button>
+            </div>
+            <div class="head-actions">
+              <span id="sentDateBadge" class="mono muted small">--</span>
+              <button id="btnRefreshSentiment" class="btn btn-xs btn-primary">↻ 刷新情绪与龙虎榜</button>
+            </div>
+          </div>
+
+          <div class="sent-hero">
+            <div class="sent-stage-card">
+              <img id="sentStageImg" src="./assets/ind_range.jpg" loading="lazy" alt="情绪周期" />
+              <div>
+                <div class="sent-stage-top">
+                  <b id="sentStageLabel">加载中…</b>
+                  <span id="sentScorePill" class="score-pill">--分</span>
+                </div>
+                <div id="sentStageAdvice" class="small muted mt-4">正在拉取真实涨停池、炸板池、跌停池与昨涨停溢价…</div>
+              </div>
+            </div>
+
+            <div class="sent-kpi-6">
+              <div class="skpi"><span>涨停家数<button type="button" class="qmark" data-eli5="zt_dt">?</button></span><b id="skZt" class="up mono">--</b></div>
+              <div class="skpi"><span>跌停家数<button type="button" class="qmark" data-eli5="zt_dt">?</button></span><b id="skDt" class="down mono">--</b></div>
+              <div class="skpi"><span>炸板率<button type="button" class="qmark" data-eli5="zb_rate">?</button></span><b id="skZbRate" class="mono">--</b></div>
+              <div class="skpi"><span>封板成功率</span><b id="skSealRate" class="mono">--</b></div>
+              <div class="skpi"><span>连板最高<button type="button" class="qmark" data-eli5="ladder">?</button></span><b id="skMaxBoards" class="up mono">--</b></div>
+              <div class="skpi"><span>昨涨停今日溢价<button type="button" class="qmark" data-eli5="yz_premium">?</button></span><b id="skYzPrem" class="mono">--</b></div>
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <div class="small muted mb-6">🏆 连板天梯（点击任意连板龙头直达 K 线看图）：</div>
+            <div id="ladderBox" class="ladder-box"></div>
+          </div>
+        </div>
+
+        <div class="panel mt-10">
+          <div class="panel-head">
+            <div class="inline-help">
+              <h3>🔄 主力资金轮动图谱（大资金今天从哪撤、往哪冲）</h3>
+              <button type="button" class="qmark" data-eli5="capital_rotation">?</button>
+            </div>
+            <div class="seg-tabs" id="rotationKindTabs">
+              <button class="seg-btn active" data-rkind="industry">行业板块</button>
+              <button class="seg-btn" data-rkind="concept">热门概念</button>
+            </div>
+          </div>
+          <div class="grid-2 mt-8">
+            <div>
+              <div class="small up" style="font-weight:700;margin-bottom:5px">🔥 主力净流入 Top 10（资金抱团进攻）</div>
+              <div id="rotInflowBox" class="rot-list"></div>
+            </div>
+            <div>
+              <div class="small down" style="font-weight:700;margin-bottom:5px">❄️ 主力净流出 Top 10（资金撤退避险）</div>
+              <div id="rotOutflowBox" class="rot-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mt-10">
+          <div class="panel-head">
+            <div class="inline-help">
+              <h3>🐉 今日龙虎榜（机构 &amp; 游资席位透明揭秘）</h3>
+              <button type="button" class="qmark" data-eli5="lhb">?</button>
+            </div>
+            <span id="lhbMetaBadge" class="mono muted small">--</span>
+          </div>
+          <div class="table-wrap max-h-280 mt-8">
+            <table>
+              <thead>
+                <tr>
+                  <th>标的 / 板块</th><th class="r">收盘价</th><th class="r">涨跌%</th><th class="r">换手%</th><th class="r">龙虎榜净买(万)</th><th>上榜原因</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="lhbTableBody"></tbody>
+            </table>
+          </div>
+          <div id="lhbSeatsDrawer" class="lhb-seats-drawer hidden mt-8">
+            <div class="panel-head">
+              <b id="lhbSeatsTitle">席位明细</b>
+              <button id="btnCloseSeats" class="btn btn-xs">✕ 收起</button>
+            </div>
+            <div class="grid-2 mt-8">
+              <div><div class="small up" style="font-weight:700;margin-bottom:4px">买入前五营业部</div><div id="lhbBuySeats"></div></div>
+              <div><div class="small down" style="font-weight:700;margin-bottom:4px">卖出前五营业部</div><div id="lhbSellSeats"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: GUBA PURE TOPIC BUZZ (日/周/月/年榜) ==================== -->
+      <section id="tab-buzz" class="pane">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="inline-help">
+              <h3>🔥 股吧纯话题讨论度热榜（全网股民到底都在聊谁）</h3>
+              <button type="button" class="qmark" data-eli5="buzz">?</button>
+            </div>
+            <div class="head-actions">
+              <div class="seg-tabs" id="buzzPeriodTabs">
+                <button class="seg-btn active" data-bperiod="day">日榜（今日）</button>
+                <button class="seg-btn" data-bperiod="week">周榜（近7日）</button>
+                <button class="seg-btn" data-bperiod="month">月榜（近30日）</button>
+                <button class="seg-btn" data-bperiod="year">年榜（120日长青）</button>
+              </div>
+              <button id="btnRefreshBuzz" class="btn btn-xs btn-primary">↻ 刷新热榜</button>
+            </div>
+          </div>
+
+          <div class="buzz-banner">
+            <img src="./assets/mascot_scan.jpg" loading="lazy" alt="大肥鱼吃瓜盯盘" />
+            <div>
+              <div id="buzzMetaTitle" class="buzz-meta-t">今日股吧热榜</div>
+              <div id="buzzMetaDesc" class="muted small">纯话题讨论度排行（东财股吧真实人气 + 120日历史排名聚合），不代表买卖建议，热闹处更要防情绪见顶！</div>
+            </div>
+            <span id="buzzTimingBadge" class="mono muted small" style="margin-left:auto">--</span>
+          </div>
+
+          <!-- Top 3 Podium Cards -->
+          <div id="buzzPodium" class="buzz-podium mt-10"></div>
+        </div>
+
+        <div class="panel mt-10">
+          <div class="panel-head">
+            <h3>股吧话题讨论度完整排行（点击任意标的直达技术面看 K 线）</h3>
+            <span id="buzzCountBadge" class="muted small">--</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th><th>标的 / 板块</th><th class="r">话题热度分</th><th class="r">周期霸榜(Top50)</th><th class="r">今日股吧</th><th class="r">讨论热度</th><th>热议概念 / 为什么火</th><th class="r">现价</th><th class="r">涨跌%</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="buzzTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MMORPG 5-CLASS CHARACTER SELECT HALL ==================== -->
+      <section id="tab-classes" class="pane">
+        <div class="mmorpg-hall">
+          <!-- 5 Class Roster Strip -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3>⚔️ 选择你的大肥鱼交易职业（5 大预设流派 · 类似 MMORPG 转职）</h3>
+              <span class="muted small">不同职业决定选股打分偏好、目标仓位、追高容忍度与铁血止损线</span>
+            </div>
+            <div id="classRosterGrid" class="class-roster-grid"></div>
+          </div>
+
+          <!-- Hero Character Showcase + Live 6-Stat Fine-Tuner -->
+          <div class="class-detail-grid mt-10">
+            <div class="panel hero-stage">
+              <div class="hero-portrait-wrap">
+                <img id="heroClassImg" src="./assets/class_paladin.jpg" loading="lazy" alt="大肥鱼职业立绘" />
+                <div class="hero-badge-bar">
+                  <span id="heroRoleBadge" class="chip-pill">全能均衡</span>
+                  <span id="heroDiffStars" class="stars">★★☆☆☆</span>
+                </div>
+              </div>
+              <div class="hero-info">
+                <h2 id="heroClassName">圣骑士 · 攻守均衡流</h2>
+                <div id="heroTagline" class="hero-tagline">--</div>
+                <div class="skill-box">
+                  <div class="skill-lbl">职业必杀技</div>
+                  <div id="heroSkillText" class="skill-txt">--</div>
+                </div>
+                <div id="heroRadarBox" class="hero-radar"></div>
+              </div>
+            </div>
+
+            <div class="panel stat-tuner">
+              <div class="panel-head">
+                <h3>六维属性微调与实时风控推导 <button type="button" class="qmark" data-eli5="rpg">?</button></h3>
+                <span id="budgetPill" class="chip-pill mono">38 / 60</span>
+              </div>
+              <div id="rpgSlidersBox" class="sliders-box"></div>
+              <div id="derivedParamsBox" class="params-grid mt-10"></div>
+              <div class="inline-form mt-10">
+                <input id="customNoteInput" type="text" style="flex:1" placeholder="附加纪律（例：早盘前 15 分钟只看不追高，自动同步给 DSH）" />
+                <button id="btnSaveProfile" class="btn btn-sm btn-accent">⚔️ 确认转职并同步 DSH</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SECTORS & FULL RANKINGS ==================== -->
+      <section id="tab-screener" class="pane">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>行业 ETF 强弱热力（15 大主线实时代理）<button type="button" class="qmark" data-eli5="sector_etf">?</button></h3>
+            <div class="head-actions">
+              <button id="btnScanFast2" class="btn btn-xs btn-primary">⚡ 盘中秒扫观察池</button>
+              <button id="btnScanDeep2" class="btn btn-xs">🔬 全量深度研判</button>
+              <button id="btnWatchReset2" class="btn btn-xs">恢复默认观察池</button>
+            </div>
+          </div>
+          <div id="sectorHeatmap" class="sector-grid"></div>
+        </div>
+
+        <div class="panel mt-10">
+          <div class="panel-head">
+            <h3>综合排名与技术评分总表 <button type="button" class="qmark" data-eli5="rank">?</button></h3>
+            <div class="head-actions">
+              <div class="seg-tabs" id="screenerSourceTabs">
+                <button class="seg-btn active" data-sboard="full">全市场榜</button>
+                <button class="seg-btn" data-sboard="universe">观察池精排</button>
+              </div>
+              <span id="screenerMeta" class="muted small">--</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th><th>代码 / 板块</th><th>名称</th><th class="r">现价</th><th class="r">涨跌%</th><th class="r">量比</th><th class="r">换手%</th><th class="r">成交额</th><th class="r">综合分</th><th>裁决</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="screenerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: REAL HISTORICAL REPLAY & A/B COMPARE ==================== -->
+      <section id="tab-replay" class="pane">
+        <div class="panel replay-bar">
+          <div class="replay-controls">
+            <select id="scenarioSelect"></select>
+            <input id="customStartDate" type="date" class="hidden" />
+            <input id="customEndDate" type="date" class="hidden" />
+            <button id="btnLoadRealHistory" class="btn btn-sm btn-primary">载入真实历史</button>
+            <span class="divider"></span>
+            <button id="btnStep1" class="btn btn-sm">+1 日</button>
+            <button id="btnStep1Ai" class="btn btn-sm btn-primary">+1 日 (AI)</button>
+            <button id="btnAutoPlay" class="btn btn-sm">▶ 自动播放</button>
+            <button id="btnStepAllAi" class="btn btn-sm">⚡ 跑完全程</button>
+            <button id="btnCompareAb" class="btn btn-sm btn-accent">⚔️ 五职业 A/B 同场 PK</button>
+          </div>
+          <div class="replay-meta">
+            <span class="inline-help"><span id="replaySourcePill" class="chip-pill">真实前复权日线</span><button type="button" class="qmark" data-eli5="qfq">?</button></span>
+            <span id="replayDateRange" class="mono muted">--</span>
+            <span id="replayProgress" class="mono">--</span>
+          </div>
+        </div>
+
+        <div class="kpi-4 mt-10">
+          <div class="kpi-box"><div class="kpi-l">回测总资产</div><div id="rpAssets" class="kpi-v mono">--</div><div id="rpCash" class="kpi-s">现金 --</div></div>
+          <div class="kpi-box"><div class="kpi-l">累计收益率 <button type="button" class="qmark" data-eli5="alpha">?</button></div><div id="rpPnl" class="kpi-v mono">--</div><div id="rpAlpha" class="kpi-s">跑赢基准 --</div></div>
+          <div class="kpi-box"><div class="kpi-l">权益仓位</div><div id="rpEquity" class="kpi-v mono">--</div><div id="rpBand" class="kpi-s">目标区间 --</div></div>
+          <div class="kpi-box"><div class="kpi-l">最大回撤 <button type="button" class="qmark" data-eli5="mdd">?</button></div><div id="rpMdd" class="kpi-v mono">--</div><div class="kpi-s">动态峰值追踪</div></div>
+        </div>
+
+        <div id="compareCard" class="panel mt-10 hidden">
+          <div class="panel-head">
+            <h3>⚔️ 真实历史五职业 A/B 同场回测 PK</h3>
+            <span id="compareMeta" class="muted small"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th><th>职业流派</th><th class="r">累计收益%</th><th class="r">超额 Alpha</th><th class="r">最大回撤%</th><th class="r">收益回撤比<button type="button" class="qmark" data-eli5="calmar">?</button></th><th class="r">卖单胜率<button type="button" class="qmark" data-eli5="winrate">?</button></th><th class="r">成交笔数</th><th class="r">期末仓位</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-10">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>净值曲线（策略 vs 真实上证指数）</h3>
+              <span class="legend-row"><i class="dot-s"></i>策略 <i class="dot-b"></i>基准</span>
+            </div>
+            <div id="equitySvgWrap" class="equity-svg-wrap"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>回测持仓（点代码看带 B/S 标记的真实 K 线）</h3></div>
+            <div class="table-wrap max-h-240">
+              <table>
+                <thead><tr><th>代码/名称</th><th class="r">股数</th><th class="r">成本</th><th class="r">现价</th><th class="r">盈亏%</th><th class="r">距止损<button type="button" class="qmark" data-eli5="stop">?</button></th></tr></thead>
+                <tbody id="rpPositionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SIMULATED ACCOUNT (Sharp Tonghuashun Screenshot 1) ==================== -->
+      <section id="tab-account" class="pane">
+        <div class="account-layout">
+          <div class="panel asset-hero">
+            <div class="asset-top">
+              <div class="asset-broker">
+                <img id="accClassAvatar" src="./assets/class_paladin.jpg" loading="lazy" class="mini-avatar" alt="大肥鱼" />
+                <div>
+                  <div class="asset-title" id="accTitle">内置模拟盘账户</div>
+                  <div class="asset-sub mono muted" id="accSub">模式：builtin_history · 100股整数倍 · T+1 <button type="button" class="qmark" data-eli5="t1">?</button></div>
+                </div>
+              </div>
+              <select id="entryModeSelect" class="entry-select"></select>
+            </div>
+
+            <div class="asset-grid-2x2">
+              <div class="asset-cell"><span class="asset-lbl">总资产</span><strong id="accTotalAssets" class="asset-num mono">--</strong></div>
+              <div class="asset-cell"><span class="asset-lbl">总盈亏</span><strong id="accTotalPnl" class="asset-num mono">--</strong></div>
+              <div class="asset-cell"><span class="asset-lbl">总市值</span><strong id="accMarketVal" class="asset-num mono">--</strong></div>
+              <div class="asset-cell"><span class="asset-lbl">当日参考盈亏</span><strong id="accDayPnl" class="asset-num mono">--</strong></div>
+            </div>
+
+            <div class="quick-5">
+              <button class="q5-btn" data-q5="buy"><span class="q5-box">买</span><span>买入</span></button>
+              <button class="q5-btn" data-q5="sell"><span class="q5-box">卖</span><span>卖出</span></button>
+              <button class="q5-btn" data-q5="triggers"><span class="q5-box">警</span><span>条件单</span></button>
+              <button class="q5-btn" data-q5="positions"><span class="q5-box">仓</span><span>持仓</span></button>
+              <button class="q5-btn" data-q5="audit"><span class="q5-box">查</span><span>审计</span></button>
+            </div>
+
+            <form id="manualOrderDrawer" class="order-drawer hidden">
+              <div class="order-row-main">
+                <select id="ordSide"><option value="buy">买入</option><option value="sell">卖出</option></select>
+                <input id="ordCode" type="text" maxlength="6" placeholder="6位代码" required />
+                <input id="ordShares" type="number" step="100" min="100" value="100" required />
+                <input id="ordReason" type="text" placeholder="写句理由（如：均线突破 | 止损-7%）" />
+                <button type="submit" class="btn btn-sm btn-primary">提交模拟单</button>
+              </div>
+              <div class="order-helper-row">
+                <span class="muted small">快捷手数：</span>
+                <button type="button" class="bf-pill" data-ord-qty="100">100股试水</button>
+                <button type="button" class="bf-pill" data-ord-qty="quarter">1/4仓</button>
+                <button type="button" class="bf-pill" data-ord-qty="half">半仓</button>
+                <span class="muted small" style="margin-left:6px;">理由：</span>
+                <button type="button" class="bf-pill" data-ord-reason="站稳均线突破 | 严格按职业止损">均线突破</button>
+                <button type="button" class="bf-pill" data-ord-reason="短线超跌低吸 | 跌破前低止损">回踩低吸</button>
+                <button type="button" class="bf-pill" data-ord-reason="新手模拟盘纯练手体验">纯练手</button>
+                <span id="orderRiskPreview" class="order-risk-preview mono"></span>
+              </div>
+            </form>
+
+            <div id="portConfigPanel" class="port-strip hidden">
+              <span class="muted small">外部模拟盘环回端口（<code>docs/BROKER_PORT_SPEC.md</code>）<button type="button" class="qmark" data-eli5="port_http">?</button>：</span>
+              <input id="inpPortHost" type="text" value="127.0.0.1" />
+              <input id="inpPortNum" type="number" min="1024" max="65535" value="9000" />
+              <button id="btnSavePort" class="btn btn-xs btn-primary">保存</button>
+              <button id="btnProbePort" class="btn btn-xs">测连通</button>
+              <span id="portHealthText" class="mono small muted"></span>
+            </div>
+          </div>
+
+          <div class="panel period-pnl-card">
+            <div class="period-left">
+              <div class="muted small">区间参考盈亏</div>
+              <div id="periodPnlVal" class="period-big mono">--</div>
+              <div id="periodBenchText" class="small muted">收益率 -- · 跑赢上证指数 --</div>
+            </div>
+            <div id="miniSparkline" class="mini-sparkline"></div>
+          </div>
+
+          <div class="panel feature-grid-2">
+            <button class="feat-tile" data-jump-tab="dsh">
+              <span class="feat-ico ico-purple">⚡</span>
+              <div><div class="feat-t">条件告警 <span class="new-tag">NEW</span></div><div class="feat-s">监控条件 触发 DSH 提醒</div></div>
+            </button>
+            <button class="feat-tile" data-jump-tab="classes">
+              <span class="feat-ico ico-blue">⚔</span>
+              <div><div class="feat-t">MMORPG 职业</div><div class="feat-s">五大肥鱼职业 切换风控风格</div></div>
+            </button>
+            <button class="feat-tile" data-jump-tab="replay">
+              <span class="feat-ico ico-amber">📊</span>
+              <div><div class="feat-t">五职业 A/B PK</div><div class="feat-s">真实历史日线横向同场回测</div></div>
+            </button>
+            <button class="feat-tile" id="tileExportReview">
+              <span class="feat-ico ico-teal">📝</span>
+              <div><div class="feat-t">复盘笔记</div><div class="feat-s">一键导出标准化 Markdown</div></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel mt-10">
+          <div class="panel-head"><h3>模拟成交流水</h3></div>
+          <div class="table-wrap max-h-240">
+            <table>
+              <thead><tr><th>日期</th><th>方向</th><th>代码</th><th>名称</th><th class="r">成交价</th><th class="r">股数</th><th class="r">金额</th><th class="r">盈亏</th><th>理由</th></tr></thead>
+              <tbody id="accTradesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: DSH MONITOR, TRIGGERS & REVIEW ==================== -->
+      <section id="tab-dsh" class="pane">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🎯 条件告警触发器 <button type="button" class="qmark" data-eli5="trigger">?</button></h3>
+              <span class="muted small">只告警不自动下单</span>
+            </div>
+            <form id="triggerForm" class="inline-form">
+              <input id="trgCode" type="text" maxlength="6" placeholder="6位代码" required />
+              <select id="trgKind">
+                <option value="price_above">价格突破 ≥</option>
+                <option value="price_below">价格跌破 ≤</option>
+                <option value="score_above">综合分 ≥</option>
+                <option value="dist_stop_below">距止损 ≤pp</option>
+              </select>
+              <input id="trgThreshold" type="number" step="0.01" placeholder="阈值" required />
+              <input id="trgNote" type="text" maxlength="80" placeholder="备注" />
+              <button type="submit" class="btn btn-xs btn-primary">+ 添加</button>
+            </form>
+            <div id="triggerRulesChips" class="chip-wrap mt-8"></div>
+            <div class="table-wrap max-h-220 mt-8">
+              <table>
+                <thead><tr><th>时间</th><th>标的</th><th>条件</th><th class="r">实测</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody id="triggerEventsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>📜 统一工具审计流（<code>tool-audit.jsonl</code>）<button type="button" class="qmark" data-eli5="audit">?</button></h3>
+              <div class="seg-tabs" id="auditFilters">
+                <button class="seg-btn active" data-src="ALL">全部</button>
+                <button class="seg-btn" data-src="MCP">MCP</button>
+                <button class="seg-btn" data-src="CLI">CLI</button>
+                <button class="seg-btn" data-src="UI">UI</button>
+              </div>
+            </div>
+            <div class="table-wrap max-h-280">
+              <table>
+                <thead><tr><th>时间</th><th>来源</th><th>工具</th><th>护栏</th><th class="r">耗时</th><th>明细</th></tr></thead>
+                <tbody id="auditStreamBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mt-10">
+          <div class="panel-head">
+            <h3>📦 即插即用热更新 &amp; DSH 更新防护盾 <button type="button" class="qmark" data-eli5="hot_update">?</button></h3>
+            <span id="updaterStatusBadge" class="chip-pill">检查中…</span>
+          </div>
+          <div id="updaterMetaGrid" class="params-grid mt-8"></div>
+          <div class="inline-form mt-10">
+            <input id="inpHotZipFile" type="file" accept=".zip" style="max-width:260px" />
+            <button id="btnApplyHotZip" class="btn btn-xs btn-primary">📦 一键离线热更新</button>
+            <button id="btnReloadBackend" class="btn btn-xs">🔄 蓝绿热重启后端</button>
+            <button id="btnGuardCheck" class="btn btn-xs">🛡️ 检测/修复 DSH 挂载</button>
+            <button id="btnRollbackPrev" class="btn btn-xs">↩ 回滚上一版</button>
+          </div>
+          <div id="updaterLogBox" class="muted small mt-8">提示：用户数据已与插件代码物理隔离在独立目录，无论热更新还是 DSH 升级，自选/职业/备忘/模拟账本都不会丢失。</div>
+        </div>
+
+        <div class="panel mt-10">
+          <div class="panel-head">
+            <h3>📝 结构化复盘报告 &amp; DSH 策略指令</h3>
+            <div class="head-actions">
+              <button id="btnExportReview2" class="btn btn-xs btn-primary">导出 Markdown 复盘</button>
+              <button id="btnDispatchDsh" class="btn btn-xs">派发指令给 DSH</button>
+            </div>
+          </div>
+          <div id="reviewPathHint" class="muted small mb-6"></div>
+          <textarea id="reviewOrPromptBox" rows="10" readonly></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING DAFEIYU ELI5 POPOVER (HOVER OR CLICK TO PIN ON ANY ?) -->
+  <div id="eli5Popover" class="eli5-popover hidden" role="tooltip">
+    <div class="eli5-head">
+      <img id="eli5Img" src="./assets/mascot_idle.jpg" alt="大肥鱼小课堂" />
+      <div style="flex:1">
+        <div id="eli5Title" class="eli5-title">大肥鱼小白课堂</div>
+        <div id="eli5Sub" class="eli5-sub">专业术语 + 零基础大白话 · 点击 ? 可固定</div>
+      </div>
+      <button type="button" id="eli5CloseBtn" class="btn btn-xs hidden" title="关闭">✕</button>
+    </div>
+    <div id="eli5Body" class="eli5-body"></div>
+  </div>
+
+  <!-- BEGINNER A-SHARE GLOSSARY MODAL (📖 肥鱼小词典) -->
+  <div id="glossaryModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="glossaryModal"></div>
+    <div class="modal-box modal-wide">
+      <div class="panel-head">
+        <h3>📖 大肥鱼 A 股零基础小词典（5岁小朋友也能秒懂 + 顺便学会专业术语）</h3>
+        <div class="head-actions">
+          <input id="glossarySearch" type="text" placeholder="搜术语或白话（如：红涨、K线、MACD、ST…）" style="width:220px" />
+          <button class="btn btn-xs" data-close-modal="glossaryModal">✕ 关闭</button>
+        </div>
+      </div>
+      <div id="glossaryGrid" class="glossary-grid mt-8"></div>
+    </div>
+  </div>
+
+  <!-- DOCKED BOTTOM-CENTER BEGINNER SPOTLIGHT TOUR (NEVER CLIPS / NEVER STUCK) -->
+  <div id="tourOverlay" class="tour-dock hidden" role="dialog" aria-modal="false">
+    <div id="tourCard" class="tour-card-dock">
+      <div class="tour-head">
+        <img id="tourImg" src="./assets/mascot_idle.jpg" alt="大肥鱼向导" />
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span id="tourStepPill" class="chip-pill">第 1 / 4 步</span>
+            <span class="muted small">可用键盘 ← → 翻页 · Esc 关闭</span>
+          </div>
+          <h3 id="tourTitle" style="margin:4px 0 0">欢迎来到大肥鱼盯盘终端！</h3>
+        </div>
+      </div>
+      <p id="tourBody" class="tour-body"></p>
+      <div class="tour-foot">
+        <button type="button" id="tourSkip" class="btn btn-xs">跳过引导</button>
+        <div style="display:flex;gap:6px">
+          <button type="button" id="tourPrev" class="btn btn-xs">← 上一步</button>
+          <button type="button" id="tourNext" class="btn btn-xs btn-primary">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTOR DIAGNOSTICS MODAL -->
+  <div id="doctorModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="doctorModal"></div>
+    <div class="modal-box">
+      <div class="panel-head">
+        <h3>🩺 环境、日历、行情与端口自检</h3>
+        <div class="head-actions">
+          <button id="btnDoctorNet" class="btn btn-xs btn-primary">含直连行情测试</button>
+          <button class="btn btn-xs" data-close-modal="doctorModal">✕ 关闭</button>
+        </div>
+      </div>
+      <div id="doctorMeta" class="muted small mb-6"></div>
+      <div id="doctorList" class="doctor-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

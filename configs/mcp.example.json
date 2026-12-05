@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "dsh-auto-trade": {
+      "command": "python",
+      "args": ["-B", "-X", "utf8", "-m", "dsh_auto_trade.cli", "mcp"],
+      "env": {
+        "DSH_TRADE_RUNTIME": "./runtime"
+      }
+    }
+  }
+}

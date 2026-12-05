@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsh-auto-trade"
+version = "0.7.0"
+description = "DSH 专业盯盘与技术分析插件（同花顺/东方财富黑白双色风格 · 实时大盘与五档技术面 · 真实前复权历史回放 · 原生内嵌 DSH 面板）"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+akshare = [
+    "akshare>=1.14",
+]
+
+[project.urls]
+Homepage = "https://github.com/Fatfish6657/dsh-plugin-auto-trade"
+Repository = "https://github.com/Fatfish6657/dsh-plugin-auto-trade.git"
+Issues = "https://github.com/Fatfish6657/dsh-plugin-auto-trade/issues"
+
+[project.scripts]
+dsh-trade = "dsh_auto_trade.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dsh_auto_trade = ["ui/*", "ui/assets/*"]

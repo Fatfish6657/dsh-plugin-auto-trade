@@ -1,0 +1,9 @@
+{
+  "pinned": true,
+  "kind": "sim_port_account",
+  "marker": "SIM-ACCOUNT-001",
+  "markers": ["SIM-ACCOUNT-001"],
+  "masked_prefix": "SIM-",
+  "expected_positions": [],
+  "note": "可选账号标识校验模板：当对接自定义本地模拟盘端口（docs/BROKER_PORT_SPEC.md）时，用于核对 /account 返回的模拟账户标识，防止连错环境。"
+}

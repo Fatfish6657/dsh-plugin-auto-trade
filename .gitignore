@@ -1,0 +1,26 @@
+# Python & Node
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Local private trading runtime, credentials, cookies, and ledgers
+runtime/
+vendor/
+_tmp/
+*.local.json
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.jsonl
+*.bak*
+chrome_profile*/
+TRADE_STOP
+STOP

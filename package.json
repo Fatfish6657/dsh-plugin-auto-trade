@@ -1,0 +1,75 @@
+{
+  "name": "dsh-plugin-auto-trade",
+  "version": "0.7.0",
+  "description": "DSH 专业盯盘与技术分析插件 v0.7（零第三方依赖即插即用 · 蓝绿热更新与DSH更新防护盾 · 全市场分页 · 月K与放大镜 · 个股基本面 · A股情绪周期资金轮动龙虎榜 · 双语ELI5）",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-auto-trade-ui": "./bin/start-ui.mjs",
+    "dsh-auto-trade-install": "./bin/install-to-dsh.mjs",
+    "dsh-auto-trade-guard": "./bin/guard-dsh.mjs"
+  },
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "mcp",
+    "a-share",
+    "market-monitor"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Fatfish6657/dsh-plugin-auto-trade#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Fatfish6657/dsh-plugin-auto-trade.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Fatfish6657/dsh-plugin-auto-trade/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "src",
+    "configs",
+    "docs",
+    "strategies",
+    "skills",
+    "cordis.patch.yml",
+    "SKILL.md",
+    "README.md",
+    "pyproject.toml",
+    "start-ui.ps1",
+    "start-ui.bat",
+    "install-to-dsh.bat",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "react": "^18.3.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": { "optional": true },
+    "react": { "optional": true }
+  }
+}

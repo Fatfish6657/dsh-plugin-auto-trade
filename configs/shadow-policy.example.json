@@ -1,0 +1,11 @@
+{
+  "account": "sim-main",
+  "strategy": "growth",
+  "enabled": false,
+  "universe": [],
+  "competition": {
+    "name": "模拟盘实验区",
+    "phase": "official",
+    "nominal_initial_capital_cny": 1000000
+  }
+}

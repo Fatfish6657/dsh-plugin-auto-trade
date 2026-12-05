@@ -1,0 +1,14 @@
+{
+  "account": "sim-main",
+  "enabled": true,
+  "strategy_profile": "aggressive_heavy_v2",
+  "not_before": 0,
+  "approved_weights_sha256": "29bbc89442096b9b11644583dece7f9b9e95df28e6c1567ac6b4bd3416f2db02",
+  "universe": [
+    "588000",
+    "159915",
+    "510300",
+    "688981",
+    "000100"
+  ]
+}
