@@ -1,14 +1,29 @@
-﻿"""Fundamentals and news parsing (fixtures only, no network)."""
+﻿"""Fundamentals and news parsing (fixtures only, zero third-party deps, no network)."""
 
-import pandas as pd
+from __future__ import annotations
+
 import unittest
 
 from dsh_auto_trade import fundamentals, news
 
 
+class _Table:
+    """Minimal stdlib stand-in for a pandas DataFrame (columns + to_dict('records'))."""
+
+    def __init__(self, data: dict[str, list]):
+        self.columns = list(data.keys())
+        n = len(next(iter(data.values()), []))
+        self._rows = [{k: data[k][i] for k in self.columns} for i in range(n)]
+
+    def to_dict(self, orient: str = "records"):
+        if orient != "records":
+            raise ValueError(orient)
+        return [dict(r) for r in self._rows]
+
+
 class FundamentalsTests(unittest.TestCase):
     def _df(self):
-        return pd.DataFrame({
+        return _Table({
             "选项": ["盈利", "盈利", "财务风险"],
             "指标": ["营业总收入", "净利润", "资产负债率"],
             "20260930": ["1,234.5", "88.8", "45.6"],
@@ -31,12 +46,12 @@ class FundamentalsTests(unittest.TestCase):
         self.assertIn("ROE —", line)
 
     def test_empty_dataframe(self):
-        self.assertEqual(fundamentals.parse(pd.DataFrame({"指标": []})), {"period": None, "values": {}})
+        self.assertEqual(fundamentals.parse(_Table({"指标": []})), {"period": None, "values": {}})
 
 
 class NewsTests(unittest.TestCase):
     def _df(self):
-        return pd.DataFrame({
+        return _Table({
             "标题": ["某公司业绩预增 50%", "今日天气晴", "688500 获大额订单"],
             "内容": ["", "", ""],
             "发布日期": ["2026-10-30"] * 3,
@@ -55,4 +70,4 @@ class NewsTests(unittest.TestCase):
         self.assertIn("688500", picked[0]["title"])
 
     def test_empty_news_is_empty_not_error(self):
-        self.assertEqual(news.parse(pd.DataFrame({"标题": []})), [])
+        self.assertEqual(news.parse(_Table({"标题": []})), [])
