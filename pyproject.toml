@@ -8,6 +8,7 @@ version = "0.7.0"
 description = "DSH 专业盯盘与技术分析插件（同花顺/东方财富黑白双色风格 · 实时大盘与五档技术面 · 真实前复权历史回放 · 原生内嵌 DSH 面板）"
 readme = "README.md"
 license = { text = "MIT" }
+keywords = ["deepseek", "deepseek-plugin", "deepseek-harness", "dsh", "dsh-plugin", "mcp", "a-share", "stock-analysis"]
 requires-python = ">=3.10"
 dependencies = []
 
